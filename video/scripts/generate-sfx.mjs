@@ -297,6 +297,217 @@ function generateFinalResolve() {
   encodeWithFfmpeg(wav, mp3, 'lowpass=f=4500,aecho=0.8:0.9:50|90:0.35|0.25');
 }
 
+// 8. Modern Minimalist Ambient Electronic Groove (26s, 105 BPM)
+function generateMinimalShowcaseScore() {
+  const durationSec = 26.0;
+  const n = Math.floor(durationSec * SR);
+  const L = new Float32Array(n);
+  const R = new Float32Array(n);
+  const rng = createRng(2027);
+
+  // Progression over 26s (4 chords cycling smoothly): Dm9 -> Bbmaj7 -> Fmaj7 -> C6
+  const roots = [73.42, 58.27, 87.31, 65.41];
+  const arpPools = [
+    [293.66, 349.23, 440.0, 523.25, 659.25], // Dm9
+    [233.08, 293.66, 349.23, 440.0, 587.33], // Bbmaj7
+    [261.63, 349.23, 440.0, 523.25, 659.25], // Fmaj7
+    [261.63, 329.63, 392.0, 440.0, 587.33],  // C6/9
+  ];
+
+  const stepDur = 60 / 105 / 2; // 8th note (~0.2857s)
+  let lpNoise = 0;
+
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const fadeIn = smoothstep(0.0, 0.9, t);
+    const fadeOut = 1 - smoothstep(durationSec - 2.4, durationSec, t);
+    const env = fadeIn * fadeOut;
+
+    const barIdx = Math.floor(t / (stepDur * 16)) % 4;
+    const root = roots[barIdx];
+    const pool = arpPools[barIdx];
+
+    // Warm minimal sub-bass pulse on quarter/syncopated beats
+    const beatTime = t % (stepDur * 4);
+    const subPulse = Math.exp(-beatTime * 4.2);
+    const sub =
+      Math.sin(2 * Math.PI * root * t) * (0.2 + 0.14 * subPulse) +
+      Math.sin(2 * Math.PI * (root * 2) * t) * 0.085;
+
+    // Gentle airy pad
+    const padL =
+      Math.sin(2 * Math.PI * pool[0] * t) * 0.055 +
+      Math.sin(2 * Math.PI * (pool[2] + 0.3) * t) * 0.045;
+    const padR =
+      Math.sin(2 * Math.PI * pool[0] * t) * 0.055 +
+      Math.sin(2 * Math.PI * (pool[2] - 0.3) * t) * 0.045;
+
+    // Glassy minimalist pluck on 8th-note grid
+    const stepIdx = Math.floor(t / stepDur);
+    const stepLocal = t - stepIdx * stepDur;
+    const activeMask = (stepIdx % 8 !== 3 && stepIdx % 8 !== 7) ? 1 : 0.35;
+    const noteFreq = pool[(stepIdx * 3 + barIdx) % pool.length];
+    const pluckEnv = smoothstep(0, 0.005, stepLocal) * Math.exp(-stepLocal * 11.5) * activeMask;
+    const pluck =
+      (Math.sin(2 * Math.PI * noteFreq * stepLocal) * 0.75 +
+        Math.sin(2 * Math.PI * noteFreq * 2 * stepLocal) * 0.18) *
+      pluckEnv *
+      0.24;
+
+    // Soft stereo pan ping-pong on plucks
+    const pan = stepIdx % 2 === 0 ? 0.65 : 0.35;
+
+    // Crisp minimalist hi-hat brush on off-beats
+    const hatLocal = (t + stepDur * 0.5) % stepDur;
+    const hatEnv = Math.exp(-hatLocal * 65) * (t > 1.2 && t < 23.0 ? 0.045 : 0);
+    lpNoise = lpNoise * 0.65 + rng() * 0.35;
+    const hat = (rng() - lpNoise) * hatEnv;
+
+    L[i] = (sub + padL + pluck * (1.2 - pan) + hat) * env * 0.85;
+    R[i] = (sub + padR + pluck * (0.2 + pan) + hat) * env * 0.85;
+  }
+
+  const wav = path.join(OUT_DIR, 'minimal-groove-showcase.wav');
+  const mp3 = path.join(OUT_DIR, 'minimal-groove-showcase.mp3');
+  writeStereoWav(wav, L, R);
+  encodeWithFfmpeg(wav, mp3, 'lowpass=f=6800,aecho=0.8:0.86:38|68:0.22|0.16,volume=1.08');
+}
+
+// 9. Sleek Silky Motion Glide ("Sound Move")
+function generateMinimalWhoosh() {
+  const durationSec = 0.8;
+  const n = Math.floor(durationSec * SR);
+  const L = new Float32Array(n);
+  const R = new Float32Array(n);
+  const rng = createRng(512);
+  let lpL = 0;
+  let lpR = 0;
+
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const peak = 0.28;
+    const env = t < peak ? smoothstep(0, peak, t) : Math.exp(-(t - peak) * 7.2);
+    const alpha = 0.05 + 0.34 * Math.sin((t / durationSec) * Math.PI);
+    lpL = lpL * (1 - alpha) + rng() * alpha;
+    lpR = lpR * (1 - alpha) + rng() * alpha;
+    const subThud = Math.sin(2 * Math.PI * (85 * Math.exp(-t * 4) + 38) * t) * Math.exp(-t * 9) * 0.24;
+    const panSweep = 0.5 + 0.45 * Math.sin(Math.PI * (t / durationSec) - Math.PI / 2);
+
+    L[i] = (lpL * 1.25 + subThud) * env * (1.15 - panSweep * 0.35);
+    R[i] = (lpR * 1.25 + subThud) * env * (0.85 + panSweep * 0.35);
+  }
+
+  const wav = path.join(OUT_DIR, 'sfx-minimal-whoosh.wav');
+  const mp3 = path.join(OUT_DIR, 'sfx-minimal-whoosh.mp3');
+  writeStereoWav(wav, L, R);
+  encodeWithFfmpeg(wav, mp3, 'bandpass=f=1200:width_type=h:w=1800,aecho=0.8:0.8:22:0.16');
+}
+
+// 10. Crisp Tactile UI Click / Tick (Badge & Switcher Press)
+function generateTickClick() {
+  const durationSec = 0.28;
+  const n = Math.floor(durationSec * SR);
+  const L = new Float32Array(n);
+  const R = new Float32Array(n);
+  const rng = createRng(604);
+
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const transient = Math.exp(-t * 165) * (Math.sin(2 * Math.PI * 1950 * t) * 0.42 + rng() * 0.28);
+    const glass = Math.exp(-t * 28) * Math.sin(2 * Math.PI * 1174.66 * t) * 0.32;
+    L[i] = (transient + glass) * 0.92;
+    R[i] = (transient * 0.94 + glass) * 0.92;
+  }
+
+  const wav = path.join(OUT_DIR, 'sfx-tick-click.wav');
+  const mp3 = path.join(OUT_DIR, 'sfx-tick-click.mp3');
+  writeStereoWav(wav, L, R);
+  encodeWithFfmpeg(wav, mp3, 'highpass=f=220,aecho=0.8:0.8:14:0.12');
+}
+
+// 11. Crystalline Alchemy Shimmer (Greek Bowl & Celestial Disc)
+function generateAlchemyShimmer() {
+  const durationSec = 1.65;
+  const n = Math.floor(durationSec * SR);
+  const L = new Float32Array(n);
+  const R = new Float32Array(n);
+  const partials = [587.33, 880.0, 1174.66, 1318.51, 1760.0];
+
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const env = smoothstep(0, 0.08, t) * Math.exp(-t * 2.1);
+    let sL = 0;
+    let sR = 0;
+    for (let k = 0; k < partials.length; k++) {
+      const f = partials[k];
+      const stagger = smoothstep(k * 0.05, k * 0.05 + 0.04, t);
+      sL += Math.sin(2 * Math.PI * (f + 0.7) * t) * stagger * (0.14 / (k * 0.35 + 1));
+      sR += Math.sin(2 * Math.PI * (f - 0.7) * t) * stagger * (0.14 / (k * 0.35 + 1));
+    }
+    L[i] = sL * env;
+    R[i] = sR * env;
+  }
+
+  const wav = path.join(OUT_DIR, 'sfx-alchemy-shimmer.wav');
+  const mp3 = path.join(OUT_DIR, 'sfx-alchemy-shimmer.mp3');
+  writeStereoWav(wav, L, R);
+  encodeWithFfmpeg(wav, mp3, 'aecho=0.8:0.88:42|78:0.3|0.22');
+}
+
+// 12. Theme Morph Chord Sweep (Obsidian -> Alabaster)
+function generateThemeMorph() {
+  const durationSec = 1.25;
+  const n = Math.floor(durationSec * SR);
+  const L = new Float32Array(n);
+  const R = new Float32Array(n);
+  const notes = [293.66, 440.0, 587.33, 739.99];
+
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const env = smoothstep(0, 0.06, t) * Math.exp(-t * 2.6);
+    let sL = 0;
+    let sR = 0;
+    for (let k = 0; k < notes.length; k++) {
+      const onset = k * 0.045;
+      const nt = Math.max(0, t - onset);
+      const nEnv = smoothstep(0, 0.02, nt) * Math.exp(-nt * 3.1);
+      sL += Math.sin(2 * Math.PI * (notes[k] + 0.35) * t) * nEnv * 0.2;
+      sR += Math.sin(2 * Math.PI * (notes[k] - 0.35) * t) * nEnv * 0.2;
+    }
+    L[i] = sL * env;
+    R[i] = sR * env;
+  }
+
+  const wav = path.join(OUT_DIR, 'sfx-theme-morph.wav');
+  const mp3 = path.join(OUT_DIR, 'sfx-theme-morph.mp3');
+  writeStereoWav(wav, L, R);
+  encodeWithFfmpeg(wav, mp3, 'aecho=0.8:0.86:32|62:0.25|0.18');
+}
+
+// 13. Crisp QR Code Lock / Scan Confirmation Chime
+function generateQrLock() {
+  const durationSec = 1.05;
+  const n = Math.floor(durationSec * SR);
+  const L = new Float32Array(n);
+  const R = new Float32Array(n);
+
+  for (let i = 0; i < n; i++) {
+    const t = i / SR;
+    const e1 = smoothstep(0, 0.005, t) * Math.exp(-t * 8.5);
+    const t2 = Math.max(0, t - 0.09);
+    const e2 = smoothstep(0, 0.005, t2) * Math.exp(-t2 * 5.2);
+    const n1 = Math.sin(2 * Math.PI * 880 * t) * e1 * 0.34;
+    const n2 = (Math.sin(2 * Math.PI * 1318.51 * t2) * 0.36 + Math.sin(2 * Math.PI * 2637.02 * t2) * 0.1) * e2;
+    L[i] = n1 * 0.95 + n2 * 0.85;
+    R[i] = n1 * 0.85 + n2 * 0.98;
+  }
+
+  const wav = path.join(OUT_DIR, 'sfx-qr-lock.wav');
+  const mp3 = path.join(OUT_DIR, 'sfx-qr-lock.mp3');
+  writeStereoWav(wav, L, R);
+  encodeWithFfmpeg(wav, mp3, 'aecho=0.8:0.85:26|52:0.22|0.15');
+}
+
 generateScore('cinema-drone-opening', 15.5, false);
 generateScore('cinema-score-film', 32.5, true);
 generateFilmReel();
@@ -305,5 +516,11 @@ generateWhoosh();
 generateUiChime();
 generateShutter();
 generateFinalResolve();
+generateMinimalShowcaseScore();
+generateMinimalWhoosh();
+generateTickClick();
+generateAlchemyShimmer();
+generateThemeMorph();
+generateQrLock();
 
-console.log('Generated all cinematic SFX & score assets in public/sfx');
+console.log('Generated all cinematic & minimalist SFX/score assets in public/sfx');

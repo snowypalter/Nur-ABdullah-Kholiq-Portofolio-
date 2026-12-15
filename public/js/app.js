@@ -1045,6 +1045,96 @@
   }
 
   // -------------------------------------------------------------------------
+  // Inline Homepage Showreel Switcher (#showreel)
+  // -------------------------------------------------------------------------
+  const inlineReelPlayer = $('#inlineShowreelPlayer');
+  const inlineReelTitle = $('#inlineReelTitle');
+  const inlineReelSub = $('#inlineReelSub');
+  const inlineReelDownload = $('#inlineShowreelDownload');
+  const inlineReelBtns = $$('[data-inline-reel]');
+
+  function selectInlineReel(btn, autoPlay = true) {
+    if (!btn || !inlineReelPlayer) return;
+    const src = btn.getAttribute('data-inline-reel');
+    if (!src) return;
+    const isEn = getCurrentLang() === 'en';
+    const title = btn.getAttribute(isEn ? 'data-reel-title-en' : 'data-reel-title') || '';
+    const sub = btn.getAttribute(isEn ? 'data-reel-sub-en' : 'data-reel-sub') || '';
+
+    if (inlineReelPlayer.getAttribute('src') !== src) {
+      inlineReelPlayer.src = src;
+      inlineReelPlayer.load();
+    }
+    if (autoPlay) {
+      inlineReelPlayer.play().catch(() => {});
+    }
+    if (inlineReelTitle && title) inlineReelTitle.textContent = title;
+    if (inlineReelSub && sub) inlineReelSub.textContent = sub;
+    if (inlineReelDownload) {
+      const fileName = src.split('/').pop() || 'showreel.mp4';
+      inlineReelDownload.dataset.videoFile = fileName;
+    }
+    inlineReelBtns.forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+  }
+
+  inlineReelBtns.forEach((btn) => {
+    btn.addEventListener('click', () => selectInlineReel(btn, true));
+  });
+
+  inlineReelDownload?.addEventListener('click', async () => {
+    if (inlineReelDownload.dataset.downloading === '1') return;
+    const fileName = inlineReelDownload.dataset.videoFile || 'portfolio-minimal-showcase.mp4';
+    const streamUrl = `/videos/${encodeURIComponent(fileName)}`;
+    const isEn = getCurrentLang() === 'en';
+
+    inlineReelDownload.dataset.downloading = '1';
+    inlineReelDownload.setAttribute('aria-busy', 'true');
+    showToast(isEn ? 'Downloading MP4 video...' : 'Mengunduh video MP4...');
+
+    try {
+      const res = await fetch(streamUrl, {
+        method: 'GET',
+        credentials: 'include',
+        headers: { Accept: 'video/mp4,application/octet-stream,*/*' },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const contentType = (res.headers.get('content-type') || '').toLowerCase();
+      if (contentType.includes('text/html')) {
+        throw new Error('Blocked by proxy cookie check');
+      }
+      const rawBlob = await res.blob();
+      if (!rawBlob || rawBlob.size < 100000 || (rawBlob.type || '').includes('html')) {
+        throw new Error('Invalid MP4 payload');
+      }
+
+      const mp4Blob = new Blob([rawBlob], { type: 'video/mp4' });
+      const blobUrl = URL.createObjectURL(mp4Blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = fileName;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
+      showToast(isEn ? 'MP4 video downloaded' : 'Video MP4 berhasil diunduh');
+    } catch (_) {
+      showToast(
+        isEn
+          ? 'Unable to save video inside iframe — open preview in a standalone tab to download.'
+          : 'Gagal mengunduh di dalam frame preview — buka aplikasi di tab baru untuk mengunduh.'
+      );
+    } finally {
+      delete inlineReelDownload.dataset.downloading;
+      inlineReelDownload.removeAttribute('aria-busy');
+    }
+  });
+
+  // -------------------------------------------------------------------------
   // Initialize Bilingual i18n Module
   // -------------------------------------------------------------------------
   if (window.PortfolioI18n) {
@@ -1054,6 +1144,8 @@
       updateCvLinks(lang);
       updateQrGenerator();
       syncThemeToggleUi(getActiveTheme());
+      const activeInlineBtn = inlineReelBtns.find((b) => b.classList.contains('active'));
+      if (activeInlineBtn) selectInlineReel(activeInlineBtn, false);
       if (activeCapBadgeId) {
         renderCapSpotlight(activeCapBadgeId);
       }

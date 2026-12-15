@@ -53,7 +53,29 @@ app.use('/cv', express.static(path.join(__dirname, 'public/cv'), staticNoCache))
 app.use('/assets/aistudio', express.static(path.join(__dirname, 'public/assets/aistudio'), staticLongCache));
 app.use('/src/assets/images', express.static(path.join(__dirname, 'src/assets/images'), staticLongCache));
 app.use('/assets', express.static(path.join(__dirname, 'assets'), staticLongCache));
+app.use('/videos', express.static(path.join(__dirname, 'public/videos'), staticLongCache));
 app.use('/videos', express.static(path.join(__dirname, 'video/out'), staticLongCache));
+
+app.get('/videos/download/:file', (req, res) => {
+  const allowed = new Set([
+    'portfolio-minimal-showcase.mp4',
+    'portfolio-opening.mp4',
+    'portfolio-film.mp4',
+  ]);
+  const file = typeof req.params.file === 'string' ? req.params.file.trim() : '';
+  if (!allowed.has(file)) {
+    return res.status(404).json({ error: 'Video file not found' });
+  }
+  const pubPath = path.join(__dirname, 'public/videos', file);
+  const outPath = path.join(__dirname, 'video/out', file);
+  const targetPath = fs.existsSync(pubPath) ? pubPath : fs.existsSync(outPath) ? outPath : null;
+  if (!targetPath) {
+    return res.status(404).json({ error: 'Video file is not rendered yet' });
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Type', 'video/mp4');
+  return res.download(targetPath, file);
+});
 
 app.get('/api/qr', async (req, res) => {
   try {

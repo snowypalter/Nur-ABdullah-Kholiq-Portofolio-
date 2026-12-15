@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="preload" as="image" href="/media/hero-pharmacist-cutout-art.webp" />
+  <link rel="preload" as="image" href="/media/hero-pharmacist-cutout.webp" />
   <script>
     (function () {
       try {
@@ -30,7 +30,7 @@
       } catch (_) {}
     })();
   </script>
-  <link rel="stylesheet" href="/css/main.css?v=20261213g" />
+  <link rel="stylesheet" href="/css/main.css?v=20261214a" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -136,7 +136,7 @@
             <div class="hero-actions">
               <a class="btn btn-dark" href="#projects" data-i18n="hero.ctaWorks">Jelajahi Karya →</a>
               <a class="btn btn-outline-dark" href="/cv/download" download="CV-Nur-Abdullah-Kholiq.pdf" data-cv-download data-i18n="hero.ctaCv">Unduh CV (PDF) ↓</a>
-              <a class="btn btn-reel-outline" href="/showreel">
+              <a class="btn btn-reel-outline" href="#showreel">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="12" cy="12" r="9.5" />
                   <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none" />
@@ -238,7 +238,7 @@
                 <span class="alchemy-spark s-4"></span>
               </div>
 
-              <img class="hero-cutout-img" src="/media/hero-pharmacist-cutout-art.webp" width="880" height="880" alt="Ilustrasi karakter Nur Abdullah Kholiq bergaya sketsa tinta dan cel-shading mengenakan jas farmasi" loading="eager" referrerPolicy="no-referrer" />
+              <img class="hero-cutout-img" src="/media/hero-pharmacist-cutout.webp" width="880" height="880" alt="Potret asli Nur Abdullah Kholiq mengenakan jas praktikum farmasi dan sarung tangan klinis" loading="eager" referrerPolicy="no-referrer" />
             </div>
             <div class="hero-side-notes" aria-hidden="true">
               <span>FARMASI KLINIS</span>
@@ -567,7 +567,7 @@
             </ul>
             <div class="dark-cta-row">
               <a class="btn btn-purple" href="#projects" data-i18n="dark.cta">Tinjau Karya Pilihan →</a>
-              <a class="btn btn-outline-light" href="/showreel">
+              <a class="btn btn-outline-light" href="#showreel">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none" /></svg>
                 <span data-i18n="dark.ctaReel">Putar Showreel Motion</span>
               </a>
@@ -694,6 +694,61 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Inline Remotion Motion Showreel Player -->
+        <div class="showreel-inline-stage" id="showreel" data-reveal>
+          <div class="showreel-inline-head">
+            <div>
+              <div class="kicker" data-i18n="showreel.kicker">Remotion Motion Showreel · 48kHz SFX</div>
+              <h3 class="showreel-inline-title" id="inlineReelTitle" data-i18n="showreel.title">Minimalist Upgrades &amp; QR Outro Showcase (26s)</h3>
+              <p class="showreel-inline-sub" id="inlineReelSub" data-i18n="showreel.desc">Potret asli jas lab &amp; partikel Celestial Disc, Cawan Ular Hygieia berputar, micro-animations &amp; foto CV, tema Obsidian↔Alabaster, sound move, dan QR barcode akhir.</p>
+            </div>
+            <div class="showreel-inline-actions">
+              <button class="btn btn-purple btn-sm" id="inlineShowreelDownload" type="button" data-video-file="portfolio-minimal-showcase.mp4" data-i18n="showreel.download">Unduh MP4 ↓</button>
+              <a class="btn btn-outline-light btn-sm" href="/showreel" data-i18n="showreel.room">Screening Room ↗</a>
+            </div>
+          </div>
+
+          <div class="showreel-video-shell">
+            <video id="inlineShowreelPlayer" controls controlsList="nodownload" playsinline preload="metadata" src="/videos/portfolio-minimal-showcase.mp4"></video>
+          </div>
+
+          <div class="showreel-reel-switcher" role="tablist" aria-label="Pilihan video showreel">
+            <button
+              class="showreel-reel-btn active"
+              type="button"
+              data-inline-reel="/videos/portfolio-minimal-showcase.mp4"
+              data-reel-title="Minimalist Upgrades &amp; QR Outro Showcase (26s)"
+              data-reel-title-en="Minimalist Upgrades &amp; QR Outro Showcase (26s)"
+              data-reel-sub="Potret asli jas lab &amp; partikel Celestial Disc, Cawan Ular Hygieia berputar, micro-animations &amp; foto CV, tema Obsidian↔Alabaster, sound move, dan QR barcode akhir."
+              data-reel-sub-en="Authentic lab-coat portrait &amp; Celestial particles, rotating Greek Hygieia Chalice, micro-animations &amp; formal CV photo, Obsidian↔Alabaster switch, motion SFX &amp; final QR barcode."
+            >
+              <span class="mono">01</span> · Minimalist Showcase (26s)
+            </button>
+            <button
+              class="showreel-reel-btn"
+              type="button"
+              data-inline-reel="/videos/portfolio-opening.mp4"
+              data-reel-title="Professional Portfolio Opening (15s)"
+              data-reel-title-en="Professional Portfolio Opening (15s)"
+              data-reel-sub="Hitungan leader 35mm, orbital celestial halo, potret jas lab farmasi, montase 3 pilar keahlian, dan slate identitas resmi."
+              data-reel-sub-en="35mm leader countdown, celestial orbital halo, clinical pharmacist portrait, 3-pillar montage, and official opening identity slate."
+            >
+              <span class="mono">02</span> · Opening Reel (15s)
+            </button>
+            <button
+              class="showreel-reel-btn"
+              type="button"
+              data-inline-reel="/videos/portfolio-film.mp4"
+              data-reel-title="Portfolio Film Showcase — 5 Babak (32s)"
+              data-reel-title-en="Portfolio Film Showcase — 5 Acts (32s)"
+              data-reel-sub="Film portofolio lengkap dengan color grading Purple Obsidian, Ruang Obat, TENSI CARE, Kalarma, dan bukti karya kreatif."
+              data-reel-sub-en="Full 5-act portfolio cinema reel with Purple Obsidian color grade, Ruang Obat, TENSI CARE, Kalarma Village &amp; creative proofs."
+            >
+              <span class="mono">03</span> · Full Film (32s)
+            </button>
           </div>
         </div>
       </div>
@@ -1348,7 +1403,7 @@
           <div style="display:flex; flex-wrap:wrap; gap:0.75rem;">
             <a class="btn btn-purple" href="https://wa.me/6287824890792" target="_blank" rel="noopener noreferrer" data-i18n="closing.cta">Mulai Diskusi →</a>
             <a class="btn btn-outline-light" href="/cv/download" download="CV-Nur-Abdullah-Kholiq.pdf" data-cv-download data-i18n="hero.ctaCv">Unduh CV (PDF) ↓</a>
-            <a class="btn btn-outline-light" href="/showreel">
+            <a class="btn btn-outline-light" href="#showreel">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none" /></svg>
               <span data-i18n="hero.ctaReel">Showreel Motion</span>
             </a>

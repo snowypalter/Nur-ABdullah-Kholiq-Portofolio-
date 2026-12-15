@@ -211,6 +211,11 @@
       'modal.open': 'Open Project',
       'modal.artMode': 'UI / Showcase',
       'modal.proofMode': 'Social Proof',
+      'showreel.kicker': 'Remotion Motion Showreel · 48kHz SFX',
+      'showreel.title': 'Minimalist Upgrades &amp; QR Outro Showcase (26s)',
+      'showreel.desc': 'Authentic lab-coat portrait &amp; Celestial particles, rotating Greek Hygieia Chalice, micro-animations &amp; formal CV photo, Obsidian↔Alabaster switch, motion SFX &amp; final QR barcode.',
+      'showreel.download': 'Download MP4 ↓',
+      'showreel.room': 'Screening Room ↗',
     },
   };
 
